@@ -1,6 +1,6 @@
 # Homehub
 
-Homehub 0.2 reads solar telemetry over the LAN or from DeyeCloud, stores it in SQLite and serves a local dashboard. Its add-on converter generates Docker Compose projects for selected Home Assistant add-ons or prepares a native replacement selected by the operator.
+Homehub 0.2 reads solar telemetry over the LAN or from DeyeCloud, stores it in SQLite and serves a local dashboard. Homehub can launch a native add-on from a local recipe and can generate Docker Compose projects for selected Home Assistant add-ons.
 
 ## Run the demo
 
@@ -62,7 +62,13 @@ printf '{"version":1,"source":"external-deye","timestamp":%s,"metrics":{"pv_w":9
 
 The API exposes /api/latest, /api/history, /api/history.csv and /api/energy. History accepts Unix second from and to query parameters and a bucket size in seconds. /api/energy covers at most 27 hours per request. Daily totals in this build are estimates from observed power. They skip gaps over 60 seconds and report coverage. Days in the UI use the browser time zone. Storage keeps roughly 30 days of raw readings and derives chart averages on read. Inverter counters and longer-term roll-ups remain in the [PRD](PRD.md).
 
-## Convert an add-on
+## Add-on compatibility
+
+Homehub's planned import workflow starts from a Home Assistant app's source at a pinned commit. The importer will inspect its manifest, startup scripts, dependencies and licences. A reviewed recipe will map the workload to a Unix process, using an upstream executable or the original language runtime where possible. Image metadata can help identify how a package starts. Recreating its behaviour in Rust or Go takes a separate port. Home Assistant Core integrations, including HACS integrations such as Solarman, need an adapter for the features Homehub wants to use. [Home Assistant apps and integrations](https://www.home-assistant.io/docs/apps-and-integrations/) · [Native import design and candidate tests](PRD.md#native-add-on-import)
+
+Today the native launcher takes a locally authored recipe and runs an existing executable as the current user. The official Example 1.3.1 manifest passed a native smoke test using a small local adapter. Source inspection and managed Linux services are planned. See [Use a native replacement](#use-a-native-replacement) for the current commands.
+
+### Generate a Compose project
 
 Pass config.yaml, config.yml or config.json, or the directory containing one manifest. To use an online repository, check it out locally and point the converter at the app folder. Run from the repository root following the demo build above.
 
@@ -124,3 +130,7 @@ cargo fmt --check
 cargo test --locked
 node --check src/dashboard.js
 ~~~
+
+## Licence
+
+Homehub's own code is available under the [MIT licence](LICENSE). Home Assistant and many third-party apps and integrations publish open-source code. Check each upstream licence before copying, adapting or redistributing anything. The add-on wrapper, its workload and its dependencies can carry different terms. Imported software keeps its upstream licences. Homehub is independent of Home Assistant. [Home Assistant Example licence](https://github.com/home-assistant/apps-example/blob/78c6864328ad291730785b07a9979d2540676c44/LICENSE) · [TasmoAdmin licence](https://github.com/TasmoAdmin/TasmoAdmin/blob/v5.0.0/LICENSE)
