@@ -1,0 +1,21 @@
+{
+  "source": "mock-deye",
+  "endpoint": "127.0.0.1:1502",
+  "unit": 1,
+  "interval_seconds": 10,
+  "transport": {"kind": "modbus_tcp"},
+  "blocks": [
+    {
+      "table": "holding",
+      "address": 0,
+      "length": 5,
+      "readings": [
+        {"metric": "pv_w", "offset": 0, "format": "u16", "scale": 1},
+        {"metric": "load_w", "offset": 1, "format": "u16", "scale": 1},
+        {"metric": "grid_w", "offset": 2, "format": "i16", "scale": 1},
+        {"metric": "battery_w", "offset": 3, "format": "i16", "scale": 1},
+        {"metric": "soc_pct", "offset": 4, "format": "u16", "scale": 0.1, "invalid_raw": 65535}
+      ]
+    }
+  ]
+}
